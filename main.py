@@ -6,6 +6,7 @@ import requests
 import re
 from datetime import datetime
 import dashscope
+from fastapi.responses import HTMLResponse
 
 dashscope.api_key = "sk-4d28f73b8dd947b88b97fede90c91640"
 MODEL_NAME = "qwen-turbo"
@@ -322,7 +323,10 @@ def ai_chat(chat: ChatRequest):
         "answer": f"【AI建议】关于「{q}」，建议参考中国信保国别风险报告和商务部外贸政策指引。",
         "source": "中国信保+商务部"
     }
-
+@app.get("/", response_class=HTMLResponse)
+async def serve_frontend():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return f.read()
 # ================= 4. 风险新闻 =================
 @app.get("/api/risk-news")
 def risk_news():

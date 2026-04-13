@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>国际贸易风险智能评估系统 | 外贸风控工作台</title>
+
+<!-- ==================== 全部 CSS 样式 ==================== -->
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+}
+
+body {
+    background: #f0f2f6;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.title {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 28px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #1677ff, #2b5fd9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* 选项卡栏 */
+.tab-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    background: #fff;
+    padding: 8px 20px;
+    border-radius: 48px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    justify-content: center;
+}
+
+.tab {
+    padding: 8px 20px;
+    border-radius: 32px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.tab.active {
+    background: #1677ff;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(22,119,255,0.2);
+}
+
+/* 面板 */
+.panel {
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px 32px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    display: none;
+}
+
+.panel.show {
+    display: block;
+}
+
+/* 表单 */
+.form-item {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    font-size: 14px;
+    transition: 0.2s;
+    background: #fefefe;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #1677ff;
+    box-shadow: 0 0 0 3px rgba(22,119,255,0.1);
+}
+
+button {
+    background: #1677ff;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #4096ff;
+    transform: translateY(-1px);
+}
+
+.result {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 20px;
+    border-left: 4px solid #1677ff;
+}
+
+.r-low { color: #10b981; font-weight: bold; }
+.r-mid { color: #f59e0b; font-weight: bold; }
+.r-high { color: #ef4444; font-weight: bold; }
+
+.news-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #eef2ff;
+}
+
+/* AI聊天区 */
+.chat-box {
+    height: 480px;
+    border: 1px solid #eef2ff;
+    border-radius: 20px;
+    padding: 20px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    background: #fafcff;
+}
+
+.chat-message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    max-width: 88%;
+}
+
+.chat-message.user {
+    justify-content: flex-end;
+    margin-left: auto;
+}
+
+.chat-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #1677ff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.chat-message.user .chat-avatar {
+    background: #10b981;
+}
+
+.chat-content {
+    background: #fff;
+    padding: 12px 18px;
+    border-radius: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.chat-message.user .chat-content {
+    background: #eef6ff;
+}
+
+.chat-content h3 {
+    font-size: 16px;
+    color: #1677ff;
+    margin: 8px 0 10px 0;
+    border-left: 3px solid #1677ff;
+    padding-left: 10px;
+}
+
+.chat-content ul {
+    margin: 8px 0 8px 20px;
+}
+
+/* 资源卡片样式 */
+.resource-card {
+    background: #fff;
+    border: 1px solid #eef2ff;
+    border-radius: 16px;
+    padding: 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.resource-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    border-color: #1677ff;
+}
+
+.resource-category {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #f0f7ff;
+    color: #1677ff;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.resource-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #0f172a;
+}
+
+.resource-desc {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.resource-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #1677ff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.resource-link:hover {
+    text-decoration: underline;
+}
+
+.resource-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f2f6;
+}
+
+.tag {
+    background: #f8fafc;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    color: #475569;
+}
+
+.cat-btn {
+    background: #f1f5f9;
+    color: #334155;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cat-btn.active {
+    background: #1677ff;
+    color: #fff;
+}
+
+.chart-box {
+    height: 320px;
+    background: #fafafa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+}
+
+.source {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #888;
+    text-align: right;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="title">🌍 国际贸易风险智能评估系统</h1>
+
+    <!-- 选项卡 -->
+    <div class="tab-bar">
+        <div class="tab active" onclick="go(0)">📊 风险评估</div>
+        <div class="tab" onclick="go(1)">📋 政策查询</div>
+        <div class="tab" onclick="go(2)">⚠️ 风险监控</div>
+        <div class="tab" onclick="go(3)">🤖 AI助手</div>
+        <div class="tab" onclick="go(4)">📚 外部资源库</div>
+        <div class="tab" onclick="go(5)">📈 数据可视化</div>
+    </div>
+
+    <!-- 面板0：风险评估 -->
+    <div class="panel show" id="p0">
+        <h3>贸易风险评估</h3><br>
+        <div class="form-item"><label>贸易国家</label><input id="c" placeholder="如：美国、欧盟、俄罗斯"></div>
+        <div class="form-item"><label>商品类型</label><input id="g" placeholder="如：电子产品、纺织品"></div>
+        <div class="form-item"><label>金额（万元）</label><input type="number" id="a" value="100"></div>
+        <div class="form-item"><label>运输方式</label><select id="t"><option>海运</option><option>空运</option><option>陆运</option></select></div>
+        <button onclick="assess()">开始评估</button>
+        <div id="res" class="result" style="display:none"></div>
+    </div>
+
+    <!-- 面板1：政策查询 -->
+    <div class="panel" id="p1">
+        <h3>政策法规查询</h3><br>
+        <div class="form-item"><input id="kw" placeholder="关键词：碳关税、出口管制、RCEP等"></div>
+        <button onclick="searchPolicy()">搜索</button>
+        <div id="p-res" class="result" style="margin-top:20px"></div>
+    </div>
+
+    <!-- 面板2：风险新闻 -->
+    <div class="panel" id="p2">
+        <h3>全球贸易风险动态</h3><br>
+        <div id="news"></div>
+    </div>
+
+    <!-- 面板3：AI助手 -->
+    <div class="panel" id="p3">
+        <h3>AI外贸风险助手</h3><br>
+        <div class="chat-box" id="chat"></div>
+        <div class="form-item" style="display:flex;gap:10px">
+            <input id="msg" placeholder="输入问题：出口美国有哪些风险？" style="flex:1">
+            <button onclick="send()" style="flex-shrink:0">发送</button>
+        </div>
+    </div>
+
+    <!-- 面板4：外部资源库 -->
+    <div class="panel" id="p4">
+        <h3>📚 外贸风控外部资源库</h3>
+        <p style="color:#666; margin-bottom:20px; font-size:14px">精选优质数据源、政策官网、风控工具，助您全面掌握贸易风险</p>
+        
+        <div class="form-item" style="margin-bottom:20px">
+            <input type="text" id="resourceSearch" placeholder="🔍 搜索资源名称、分类或国家..." onkeyup="filterResources()">
+        </div>
+        
+        <div class="category-filters" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px">
+            <button class="cat-btn active" onclick="filterByCategory('all')">全部</button>
+            <button class="cat-btn" onclick="filterByCategory('政府官网')">🏛️ 政府官网</button>
+            <button class="cat-btn" onclick="filterByCategory('国际组织')">🌐 国际组织</button>
+            <button class="cat-btn" onclick="filterByCategory('数据平台')">📊 数据平台</button>
+            <button class="cat-btn" onclick="filterByCategory('风控工具')">🛡️ 风控工具</button>
+            <button class="cat-btn" onclick="filterByCategory('行业报告')">📄 行业报告</button>
+        </div>
+        
+        <div id="resourceList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:20px"></div>
+        <div class="source" style="margin-top:24px; text-align:center">🌟 持续收录优质资源 · 欢迎推荐 | 数据定期更新</div>
+    </div>
+
+    <!-- 面板5：数据可视化 -->
+    <div class="panel" id="p5">
+        <h3>国家风险指数可视化</h3><br>
+        <div class="chart-box">各国风险热力图/图表区域<br>可接入 ECharts 地图展示</div>
+        <div id="v-data" style="margin-top:16px"></div>
+    </div>
+
+    <div class="source">数据来源：中国信保、商务部、世界银行、环球网财经实时新闻</div>
+</div>
+
+<!-- ==================== 全部 JavaScript ==================== -->
+<script>
+const api = " /api"
+
+// ========== 选项卡切换 ==========
+function go(i) {
+    let tabs = document.querySelectorAll(".tab");
+    let pans = document.querySelectorAll(".panel");
+    tabs.forEach((t, j) => t.classList.toggle("active", j == i));
+    pans.forEach((p, j) => p.classList.toggle("show", j == i));
+    if (i == 2) loadNews();
+    if (i == 4) renderResources();
+    if (i == 5) loadVisual();
+}
+
+// ========== 风险评估 ==========
+async function assess() {
+    const data = {
+        trade_country: document.getElementById("c").value,
+        goods_type: document.getElementById("g").value,
+        amount: parseFloat(document.getElementById("a").value || 0),
+        transport: document.getElementById("t").value
+    };
+    try {
+        const r = await fetch(api + "/risk-assess", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        }).then(res => res.json());
+        const d = r.data;
+        let cls = d.risk_color == "red" ? "r-high" : (d.risk_color == "orange" ? "r-mid" : "r-low");
+        document.getElementById("res").innerHTML = `
+            <p>风险等级：<strong class="${cls}">${d.risk_level}</strong></p>
+            <p>综合评分：${d.total_score}</p>
+            <p>政治风险：${d.details.政治风险} 分</p>
+            <p>市场风险：${d.details.市场风险} 分</p>
+            <p>法律合规：${d.details.法律合规风险} 分</p>
+            <p>操作风险：${d.details.操作风险} 分</p>
+            <br><p><strong>风险说明：</strong>${d.reason}</p>
+            <p><strong>AI建议：</strong>${d.suggestion}</p>
+        `;
+        document.getElementById("res").style.display = "block";
+    } catch(e) {
+        document.getElementById("res").innerHTML = "<p style='color:red'>后端服务未启动，请运行后端代码</p>";
+        document.getElementById("res").style.display = "block";
+    }
+}
+
+// ========== 政策查询 ==========
+// 在前端添加百度风格的搜索增强
+async function searchPolicy() {
+    let kw = document.getElementById("kw").value.trim();
+    if (!kw) {
+        document.getElementById("p-res").innerHTML = "<p>请输入搜索内容</p>";
+        return;
+    }
+    
+    // 显示加载动画
+    document.getElementById("p-res").innerHTML = `
+        <div style="text-align:center; padding:30px">
+            <div style="display:inline-block; width:24px; height:24px; border:3px solid #f3f3f3; border-top:3px solid #1677ff; border-radius:50%; animation: spin 1s linear infinite"></div>
+            <p style="margin-top:10px; color:#666">正在智能搜索相关政策...</p>
+        </div>
+        <style>@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>
+    `;
+    
+    try {
+        const r = await fetch(api + `/policy-search?keyword=${encodeURIComponent(kw)}`);
+        const result = await r.json();
+        
+        let html = "";
+        if (result.data && result.data.length > 0) {
+            // 显示搜索摘要
+            html = `<div style="margin-bottom:16px; padding:12px; background:#f0f7ff; border-radius:12px; font-size:13px; color:#1677ff">
+                        🔍 为您找到 <strong>${result.total}</strong> 条相关政策
+                        ${result.intent ? `<span style="margin-left:12px">📌 智能识别意图：${result.intent}</span>` : ''}
+                    </div>`;
+            
+            result.data.forEach((i, idx) => {
+                html += `
+                    <div style="margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid #eee">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+                            <strong style="font-size:16px; color:#1677ff">📌 ${i.title}</strong>
+                            <span style="color:#999; font-size:12px">${i.country || '国际'}</span>
+                        </div>
+                        <p style="margin:8px 0; line-height:1.6; color:#333">${i.summary}</p>
+                        <div style="display:flex; gap:16px; font-size:12px; color:#999">
+                            <span>📄 来源：${i.source}</span>
+                            ${i.date ? `<span>📅 ${i.date}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            html = `
+                <div style="padding:30px; text-align:center; background:#f8fafc; border-radius:16px">
+                    <div style="font-size:48px; margin-bottom:16px">🔍</div>
+                    <h4 style="margin-bottom:12px">未找到「${kw}」的相关政策</h4>
+                    <p style="color:#666; margin-bottom:20px">试试这些热门搜索：</p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center">
+                        <button onclick="quickSearch('出口退税')" style="background:#f0f2f6; color:#333">出口退税</button>
+                        <button onclick="quickSearch('碳关税')" style="background:#f0f2f6; color:#333">碳关税</button>
+                        <button onclick="quickSearch('RCEP')" style="background:#f0f2f6; color:#333">RCEP</button>
+                        <button onclick="quickSearch('半导体出口管制')" style="background:#f0f2f6; color:#333">半导体出口管制</button>
+                        <button onclick="quickSearch('新能源汽车')" style="background:#f0f2f6; color:#333">新能源汽车</button>
+                    </div>
+                </div>
+            `;
+        }
+        document.getElementById("p-res").innerHTML = html;
+    } catch(e) {
+        document.getElementById("p-res").innerHTML = "<p style='color:red'>❌ 后端服务未启动，请运行后端代码</p>";
+    }
+}
+
+// 快速搜索函数
+function quickSearch(kw) {
+    document.getElementById("kw").value = kw;
+    searchPolicy();
+}
+// ========== 风险新闻 ==========
+async function loadNews() {
+    try {
+        const r = await fetch(api + "/risk-news").then(res => res.json());
+        let html = "";
+        r.data.forEach(n => {
+            html += `<div class="news-item"><strong>${n.title}</strong><br>风险等级：${n.level}｜${n.source}</div>`;
+        });
+        document.getElementById("news").innerHTML = html;
+    } catch(e) {
+        document.getElementById("news").innerHTML = "<p>加载失败</p>";
+    }
+}
+
+// ========== AI聊天 ==========
+function mdToHtml(text) {
+    text = text.replace(/###\s*(.*?)\n/g, '<h3>$1</h3>');
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\n/g, '<br>');
+    return text;
+}
+
+function addChat(role, text) {
+    const chatBox = document.getElementById("chat");
+    const isUser = role === "我";
+    const avatarText = isUser ? "我" : "AI";
+    const html = `<div class="chat-message ${isUser ? 'user' : 'ai'}">
+        ${!isUser ? `<div class="chat-avatar">${avatarText}</div>` : ''}
+        <div class="chat-content">${mdToHtml(text)}</div>
+        ${isUser ? `<div class="chat-avatar">${avatarText}</div>` : ''}
+    </div>`;
+    chatBox.innerHTML += html;
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function send() {
+    const input = document.getElementById("msg");
+    const m = input.value.trim();
+    if (!m) return;
+    input.value = "";
+    addChat("我", m);
+    try {
+        const r = await fetch(api + "/ai-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: m })
+        }).then(res => res.json());
+        addChat("AI", r.answer);
+    } catch(e) {
+        addChat("AI", "网络异常，请检查后端服务是否正常启动。");
+    }
+}
+// 从后端获取资源列表（替代前端硬编码）
+async function loadResourcesFromBackend() {
+    const r = await fetch(api + "/resources").then(res => res.json());
+    console.log("后端资源数据:", r.data);
+    return r.data;
+}
+
+// 查询汇率
+async function getExchangeRate() {
+    const r = await fetch(api + "/exchange-rate?from_currency=USD&to_currency=CNY").then(res => res.json());
+    console.log(`1 ${r.from} = ${r.rate} ${r.to}`);
+}
+
+// 查询HS编码
+async function searchHS() {
+    const r = await fetch(api + "/hs-code?keyword=手机").then(res => res.json());
+    console.log("HS编码:", r.data);
+}
+
+// ========== 外部资源库 ==========
+const RESOURCES_DB = [
+    { title: "中国商务部", desc: "外贸政策、贸易数据、国别贸易报告", url: "http://www.mofcom.gov.cn", category: "政府官网", country: "中国", tags: ["政策", "官方"] },
+    { title: "中国海关总署", desc: "进出口统计数据、HS编码查询", url: "http://www.customs.gov.cn", category: "政府官网", country: "中国", tags: ["海关", "数据"] },
+    { title: "美国国际贸易委员会", desc: "美国关税数据库、反倾销调查", url: "https://www.usitc.gov", category: "政府官网", country: "美国", tags: ["关税", "反倾销"] },
+    { title: "欧盟委员会贸易司", desc: "欧盟贸易政策、反补贴调查", url: "https://ec.europa.eu/trade", category: "政府官网", country: "欧盟", tags: ["政策", "合规"] },
+    { title: "世界贸易组织(WTO)", desc: "全球贸易统计、贸易政策审议", url: "https://www.wto.org", category: "国际组织", country: "全球", tags: ["规则", "数据"] },
+    { title: "国际货币基金组织", desc: "各国经济展望、汇率制度", url: "https://www.imf.org", category: "国际组织", country: "全球", tags: ["经济", "金融"] },
+    { title: "世界银行开放数据", desc: "全球发展指标、营商环境数据", url: "https://data.worldbank.org", category: "国际组织", country: "全球", tags: ["数据", "发展"] },
+    { title: "中国信保", desc: "国别风险报告、买家信用查询", url: "https://www.sinosure.com.cn", category: "数据平台", country: "中国", tags: ["信用", "风控"] },
+    { title: "Trading Economics", desc: "各国经济指标、汇率、大宗商品", url: "https://tradingeconomics.com", category: "数据平台", country: "全球", tags: ["经济", "实时"] },
+    { title: "OFAC制裁名单查询", desc: "美国财政部制裁实体检索", url: "https://sanctionssearch.ofac.treas.gov", category: "风控工具", country: "美国", tags: ["制裁", "合规"] },
+    { title: "邓白氏", desc: "企业信用报告、商业风险评分", url: "https://www.dnb.com", category: "风控工具", country: "全球", tags: ["信用", "调查"] },
+    { title: "德勤贸易风险报告", desc: "年度全球贸易风险展望", url: "https://www2.deloitte.com", category: "行业报告", country: "全球", tags: ["展望", "咨询"] },
+];
+
+let currentCategory = "all";
+let currentSearch = "";
+
+function renderResources() {
+    let filtered = RESOURCES_DB.filter(res => {
+        if (currentCategory !== "all" && res.category !== currentCategory) return false;
+        if (currentSearch) {
+            const searchLower = currentSearch.toLowerCase();
+            return res.title.toLowerCase().includes(searchLower) ||
+                   res.desc.toLowerCase().includes(searchLower) ||
+                   res.country.toLowerCase().includes(searchLower) ||
+                   res.tags.some(tag => tag.toLowerCase().includes(searchLower));
+        }
+        return true;
+    });
+    const container = document.getElementById("resourceList");
+    if (filtered.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#999">暂无匹配资源，试试其他关键词~</div>`;
+        return;
+    }
+    container.innerHTML = filtered.map(res => `
+        <div class="resource-card" onclick="window.open('${res.url}', '_blank')">
+            <div class="resource-category">${res.category}</div>
+            <div class="resource-title">${res.title}</div>
+            <div class="resource-desc">${res.desc}</div>
+            <a href="${res.url}" class="resource-link" target="_blank">访问网站 →</a>
+            <div class="resource-tags">
+                <span class="tag">📍 ${res.country}</span>
+                ${res.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterByCategory(category) {
+    currentCategory = category;
+    document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    renderResources();
+}
+
+function filterResources() {
+    currentSearch = document.getElementById("resourceSearch").value;
+    renderResources();
+}
+
+// ========== 数据可视化 ==========
+async function loadVisual() {
+    try {
+        const r = await fetch(api + "/visual-data").then(res => res.json());
+        let t = "各国风险指数（越低越安全）：<br>";
+        for (let c in r.data) t += `${c}：${r.data[c]}分　`;
+        document.getElementById("v-data").innerHTML = t + `<br><span class="source">数据源：${r.source}</span>`;
+    } catch(e) {
+        document.getElementById("v-data").innerHTML = "<p>加载失败</p>";
+    }
+}
+
+// ========== 页面初始化 ==========
+addChat("AI", "你好！我是你的AI外贸风险助手，基于中国信保、商务部等权威数据，为你提供专业的贸易风险分析、合规建议和实操方案。请问你有什么问题？");
+loadNews();
+renderResources();
+</script>
+
+</body>
+</html>
